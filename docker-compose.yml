@@ -1,0 +1,93 @@
+version: '3.8'
+
+networks:
+  iot-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+
+services:
+
+  iot-camera:
+    build: ./iot-camera
+    container_name: iot-camera
+    hostname: iot-camera
+    networks:
+      iot-network:
+        ipv4_address: 172.20.0.10
+    ports:
+      - "2221:22"
+      - "8081:80"
+    restart: unless-stopped
+
+  iot-hub:
+    build: ./iot-hub
+    container_name: iot-hub
+    hostname: iot-hub
+    networks:
+      iot-network:
+        ipv4_address: 172.20.0.11
+    ports:
+      - "2222:22"
+      - "1883:1883"
+      - "8082:80"
+    restart: unless-stopped
+
+  iot-sensor:
+    build: ./iot-sensor
+    container_name: iot-sensor
+    hostname: iot-sensor
+    networks:
+      iot-network:
+        ipv4_address: 172.20.0.12
+    ports:
+      - "2223:22"
+      - "8083:80"
+    restart: unless-stopped
+
+  c2-server:
+    build: ./c2-server
+    container_name: c2-server
+    hostname: c2-server
+    networks:
+      iot-network:
+        ipv4_address: 172.20.0.20
+    ports:
+      - "8888:8080"
+    restart: unless-stopped
+
+  dns-server:
+    build: ./dns-server
+    container_name: dns-server
+    hostname: dns-server
+    networks:
+      iot-network:
+        ipv4_address: 172.20.0.40
+    ports:
+      - "5353:53/udp"
+      - "8089:8080"
+    restart: unless-stopped
+
+  victim-server:
+    build: ./victim-server
+    container_name: victim-server
+    hostname: victim-server
+    networks:
+      iot-network:
+        ipv4_address: 172.20.0.30
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  monitoring:
+    build: ./monitoring
+    container_name: monitoring
+    hostname: monitoring
+    networks:
+      iot-network:
+        ipv4_address: 172.20.0.50
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    restart: unless-stopped
